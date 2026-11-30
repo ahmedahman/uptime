@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SetRow } from "@/components/gym/set-row";
 import { parseScheme } from "@/features/gym/lib/parse-scheme";
 import { saveWorkoutLog } from "@/features/gym/lib/gym-store";
+import { formatDisplayDate } from "@/lib/utils/date";
 import type { SetInput } from "@/types";
 import type { DayViewExercise } from "@/features/gym/lib/get-day-view";
 
@@ -21,9 +22,12 @@ export function ExerciseLogCard({ date, dayOfWeek, exercise, onSaved }: Exercise
   const [sets, setSets] = useState<SetInput[]>(() =>
     Array.from({ length: setCount }, (_, i) => {
       const existing = exercise.sets.find((s) => s.setIndex === i);
+      // Start from the same set last time, or its final set if there were fewer.
+      const previous =
+        exercise.lastSession?.sets.find((s) => s.setIndex === i) ?? exercise.lastSession?.sets.at(-1);
       return {
         setIndex: i,
-        weightKg: existing?.weightKg ?? exercise.lastSession?.topWeightKg ?? null,
+        weightKg: existing?.weightKg ?? previous?.weightKg ?? null,
         reps: existing?.reps ?? null,
       };
     }),
@@ -56,9 +60,17 @@ export function ExerciseLogCard({ date, dayOfWeek, exercise, onSaved }: Exercise
       </div>
 
       {exercise.lastSession && (
-        <p className="mt-2 text-xs text-accent-primary">
-          Last time: {exercise.lastSession.topWeightKg}kg × {exercise.lastSession.topReps}
-        </p>
+        <div className="mt-2 text-xs text-accent-primary">
+          <p>Last time, {formatDisplayDate(exercise.lastSession.date)}:</p>
+          <ul>
+            {exercise.lastSession.sets.map((s) => (
+              <li key={s.setIndex}>
+                Set {s.setIndex + 1}: {s.weightKg != null && `${s.weightKg}kg × `}
+                {s.reps} reps
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {exercise.notes && <p className="mt-2 text-xs text-app-muted">{exercise.notes}</p>}

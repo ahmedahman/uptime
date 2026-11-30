@@ -10,7 +10,7 @@ See `AGENTS.md` for architecture and coding conventions.
 ## What's here
 
 - **Gym** (`/gym`) — today's session by default, with a 7-day switcher. Warm-up
-  checklist, per-exercise set logging (showing last session's weight and a plain time
+  checklist, per-exercise set logging (showing every set from last session and a plain time
   estimate) with automatic PR detection, and a per-exercise progress chart
   (`/gym/progress/[exerciseId]`). Upper/lower split, four lifting days a week.
 - **Nutrition** (`/nutrition`) — a live calorie/protein/carb/fat calculator

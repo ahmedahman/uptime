@@ -5,7 +5,7 @@ import {
   getCardioLogs,
   isWarmupCompleted,
 } from "@/features/gym/lib/gym-store";
-import type { DayType, SetScheme } from "@/types";
+import type { DayType, SetInput, SetScheme } from "@/types";
 
 export interface DayViewExercise {
   id: string;
@@ -14,7 +14,7 @@ export interface DayViewExercise {
   notes: string | null;
   scheme: SetScheme;
   sets: { setIndex: number; weightKg: number | null; reps: number | null; isPr: boolean }[];
-  lastSession: { date: string; topWeightKg: number; topReps: number } | null;
+  lastSession: { date: string; sets: SetInput[] } | null;
 }
 
 export interface DayView {
@@ -39,21 +39,14 @@ export function getDayView(date: string): DayView {
   const priorLogs = allWorkoutLogs.filter((l) => l.date < date);
 
   // priorLogs isn't ordered, so track the most recent date seen per exercise.
-  const lastSessionByExerciseId = new Map<
-    string,
-    { date: string; topWeightKg: number; topReps: number }
-  >();
+  const lastSessionByExerciseId = new Map<string, { date: string; sets: SetInput[] }>();
   for (const log of priorLogs) {
-    const withWeight = log.sets.filter((s) => s.weightKg != null);
-    if (withWeight.length === 0) continue;
-    const top = withWeight.reduce((best, s) => ((s.weightKg ?? 0) > (best.weightKg ?? 0) ? s : best));
+    // Weights are prefilled, so only a set with reps entered counts as performed.
+    const performed = log.sets.filter((s) => s.reps != null);
+    if (performed.length === 0) continue;
     const existing = lastSessionByExerciseId.get(log.exerciseId);
     if (!existing || log.date > existing.date) {
-      lastSessionByExerciseId.set(log.exerciseId, {
-        date: log.date,
-        topWeightKg: top.weightKg ?? 0,
-        topReps: top.reps ?? 0,
-      });
+      lastSessionByExerciseId.set(log.exerciseId, { date: log.date, sets: performed });
     }
   }
 
