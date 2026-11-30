@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { WarmupChecklist } from "@/components/gym/warmup-checklist";
-import { SkillTracker } from "@/components/gym/skill-tracker";
 import { ExerciseLogCard } from "@/components/gym/exercise-log-card";
-import { CoreFinisher } from "@/components/gym/core-finisher";
 import { CardioCard } from "@/components/gym/cardio-card";
 import { PrCelebration } from "@/components/motion/pr-celebration";
 import { SessionCompleteBurst } from "@/components/motion/session-complete-burst";
@@ -14,8 +12,6 @@ import type { SetInput } from "@/types";
 
 export function DaySections({ view }: { view: DayView }) {
   const [warmupDone, setWarmupDone] = useState(view.warmupCompleted);
-  const [skillDone, setSkillDone] = useState(view.skillLog != null);
-  const [coreDone, setCoreDone] = useState(view.coreLogs.length > 0);
   const [cardioDone, setCardioDone] = useState(view.cardioLogged);
   const [loggedExerciseIds, setLoggedExerciseIds] = useState<Set<string>>(
     () => new Set(view.exercises.filter((e) => e.sets.length > 0).map((e) => e.id)),
@@ -29,15 +25,10 @@ export function DaySections({ view }: { view: DayView }) {
   const [showComplete, setShowComplete] = useState(false);
   const [hasCelebratedComplete, setHasCelebratedComplete] = useState(false);
 
-  function checkComplete(nextState: {
-    warmupDone: boolean;
-    skillDone: boolean;
-    coreDone: boolean;
-    loggedCount: number;
-  }) {
+  function checkComplete(nextState: { warmupDone: boolean; loggedCount: number }) {
     if (view.type !== "LIFT" || hasCelebratedComplete) return;
     const allExercisesDone = nextState.loggedCount === view.exercises.length;
-    if (nextState.warmupDone && nextState.skillDone && nextState.coreDone && allExercisesDone) {
+    if (nextState.warmupDone && allExercisesDone) {
       setHasCelebratedComplete(true);
       setShowComplete(true);
     }
@@ -57,7 +48,7 @@ export function DaySections({ view }: { view: DayView }) {
       });
     }
 
-    checkComplete({ warmupDone, skillDone, coreDone, loggedCount: nextLogged.size });
+    checkComplete({ warmupDone, loggedCount: nextLogged.size });
   }
 
   if (view.type === "REST") {
@@ -85,26 +76,14 @@ export function DaySections({ view }: { view: DayView }) {
         initialCompleted={warmupDone}
         onToggle={(v) => {
           setWarmupDone(v);
-          checkComplete({ warmupDone: v, skillDone, coreDone, loggedCount: loggedExerciseIds.size });
+          checkComplete({ warmupDone: v, loggedCount: loggedExerciseIds.size });
         }}
       />
 
-      {view.skillName && (
-        <SkillTracker
-          date={view.date}
-          skillName={view.skillName}
-          initialLog={view.skillLog}
-          onLogged={() => {
-            setSkillDone(true);
-            checkComplete({
-              warmupDone,
-              skillDone: true,
-              coreDone,
-              loggedCount: loggedExerciseIds.size,
-            });
-          }}
-        />
-      )}
+      <p className="text-xs text-app-muted">
+        Set 1 just short of failure, the rest to failure (except where a card says otherwise). Rest
+        2–3 min on presses, rows, leg press and RDL, 60–90 sec on everything else.
+      </p>
 
       {view.exercises.map((exercise) => (
         <ExerciseLogCard
@@ -115,16 +94,6 @@ export function DaySections({ view }: { view: DayView }) {
           onSaved={(name, prSets) => handleExerciseSaved(exercise.id, name, prSets)}
         />
       ))}
-
-      <CoreFinisher
-        date={view.date}
-        options={view.coreOptions}
-        initialLogs={view.coreLogs}
-        onLogged={() => {
-          setCoreDone(true);
-          checkComplete({ warmupDone, skillDone, coreDone: true, loggedCount: loggedExerciseIds.size });
-        }}
-      />
 
       {prTotal > 0 && (
         <div className="flex justify-center">

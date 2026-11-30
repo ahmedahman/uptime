@@ -2,19 +2,17 @@ import { dayOfWeekFromIso } from "@/lib/utils/date";
 import { findDayTemplate, findExercise } from "@/features/gym/lib/day-templates";
 import {
   getWorkoutLogs,
-  getSkillLogs,
-  getCoreLogs,
   getCardioLogs,
   isWarmupCompleted,
 } from "@/features/gym/lib/gym-store";
-import type { DayType } from "@/types";
+import type { DayType, SetScheme } from "@/types";
 
 export interface DayViewExercise {
   id: string;
   name: string;
   muscleGroup: string;
   notes: string | null;
-  scheme: string;
+  scheme: SetScheme;
   sets: { setIndex: number; weightKg: number | null; reps: number | null; isPr: boolean }[];
   lastSession: { date: string; topWeightKg: number; topReps: number } | null;
 }
@@ -24,17 +22,9 @@ export interface DayView {
   dayOfWeek: number;
   dayName: string;
   type: DayType;
-  skillName: string | null;
   exercises: DayViewExercise[];
-  coreOptions: string[];
   warmupCompleted: boolean;
-  skillLog: { attempts: number | null; holdSeconds: number | null } | null;
-  coreLogs: { exerciseName: string; reps: number | null }[];
   cardioLogged: boolean;
-}
-
-function schemeFor(count: number, kind: "heavy-failure-backoff" | "straight", repRange?: string) {
-  return kind === "heavy-failure-backoff" ? `heavy-failure-backoff:${count}` : `straight:${count}x${repRange}`;
 }
 
 export function getDayView(date: string): DayView {
@@ -71,11 +61,6 @@ export function getDayView(date: string): DayView {
     const exercise = findExercise(dayExercise.exerciseSlug);
     if (!exercise) throw new Error(`Unknown exercise slug: ${dayExercise.exerciseSlug}`);
 
-    const scheme =
-      dayExercise.scheme.kind === "heavy-failure-backoff"
-        ? schemeFor(dayExercise.scheme.count, "heavy-failure-backoff")
-        : schemeFor(dayExercise.scheme.count, "straight", dayExercise.scheme.repRange);
-
     const log = allWorkoutLogs.find((l) => l.date === date && l.exerciseId === exercise.slug);
 
     return {
@@ -83,30 +68,19 @@ export function getDayView(date: string): DayView {
       name: exercise.name,
       muscleGroup: exercise.muscleGroup,
       notes: exercise.notes ?? null,
-      scheme,
+      scheme: dayExercise.scheme,
       sets: log?.sets ?? [],
       lastSession: lastSessionByExerciseId.get(exercise.slug) ?? null,
     };
   });
-
-  const skillLogsToday = getSkillLogs().filter((l) => l.date === date);
-  const skillLog = template.skillName
-    ? skillLogsToday.find((l) => l.skillName === template.skillName) ?? null
-    : null;
 
   return {
     date,
     dayOfWeek,
     dayName: template.dayName,
     type: template.type,
-    skillName: template.skillName ?? null,
     exercises,
-    coreOptions: template.coreOptions ?? [],
     warmupCompleted: isWarmupCompleted(date),
-    skillLog: skillLog ? { attempts: skillLog.attempts, holdSeconds: skillLog.holdSeconds } : null,
-    coreLogs: getCoreLogs()
-      .filter((l) => l.date === date)
-      .map((l) => ({ exerciseName: l.exerciseName, reps: l.reps })),
     cardioLogged: getCardioLogs().some((l) => l.date === date),
   };
 }

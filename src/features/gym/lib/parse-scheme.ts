@@ -1,3 +1,5 @@
+import type { SetScheme } from "@/types";
+
 export interface ParsedScheme {
   setCount: number;
   setLabels: string[];
@@ -5,28 +7,13 @@ export interface ParsedScheme {
 }
 
 // Rough heuristic, purely informational — a number to self-pace against, not a timer.
-const MINUTES_PER_SET_HEAVY = 2.7; // heavy/failure/backoff compound: ~8 min for 3 sets
-const MINUTES_PER_SET_STRAIGHT = 1.7; // straight-set accessory: ~5 min for 3 sets
+const MINUTES_PER_SET_HEAVY = 3; // 2-3 min rest plus the set
+const MINUTES_PER_SET_LIGHT = 2; // 60-90 sec rest plus the set
 
-export function parseScheme(scheme: string): ParsedScheme {
-  if (scheme.startsWith("heavy-failure-backoff")) {
-    return {
-      setCount: 3,
-      setLabels: ["Heavy", "Failure", "Backoff"],
-      estimatedMinutes: Math.round(3 * MINUTES_PER_SET_HEAVY),
-    };
-  }
-
-  const match = scheme.match(/^straight:(\d+)x(.+)$/);
-  if (match) {
-    const count = Number(match[1]);
-    const repRange = match[2];
-    return {
-      setCount: count,
-      setLabels: Array.from({ length: count }, (_, i) => `Set ${i + 1} · ${repRange} reps`),
-      estimatedMinutes: Math.round(count * MINUTES_PER_SET_STRAIGHT),
-    };
-  }
-
-  return { setCount: 3, setLabels: ["Set 1", "Set 2", "Set 3"], estimatedMinutes: 5 };
+export function parseScheme({ count, repRange, heavy }: SetScheme): ParsedScheme {
+  return {
+    setCount: count,
+    setLabels: Array.from({ length: count }, (_, i) => `Set ${i + 1} · ${repRange} reps`),
+    estimatedMinutes: count * (heavy ? MINUTES_PER_SET_HEAVY : MINUTES_PER_SET_LIGHT),
+  };
 }

@@ -1,127 +1,100 @@
-import type { DayConfig, ExerciseConfig } from "@/types";
+import type { DayConfig, DayExerciseConfig, ExerciseConfig } from "@/types";
 
-const hfb = { kind: "heavy-failure-backoff", count: 3 } as const;
-const straight = (count: number, repRange: string) =>
-  ({ kind: "straight", count, repRange }) as const;
+/** `heavy` exercises get 2-3 min rest; everything else 60-90 sec. */
+const sets = (
+  exerciseSlug: string,
+  count: number,
+  repRange: string,
+  heavy = false,
+): DayExerciseConfig => ({ exerciseSlug, scheme: { count, repRange, heavy } });
 
 export const EXERCISES: ExerciseConfig[] = [
   { slug: "leg-press", name: "Leg press", muscleGroup: "quads" },
-  { slug: "hamstring-curl", name: "Hamstring curl", muscleGroup: "hamstrings" },
-  { slug: "abductor-adductor", name: "Abductor/adductor", muscleGroup: "hips" },
-  { slug: "calf-raise", name: "Calf raise", muscleGroup: "calves" },
-  { slug: "incline-bench-press", name: "Incline bench press", muscleGroup: "chest" },
-  { slug: "chest-fly", name: "Chest fly", muscleGroup: "chest" },
   {
-    slug: "pull-ups",
-    name: "Pull-ups",
-    muscleGroup: "back",
-    notes: "Lat pulldown fallback on weaker days. Cue: “break the bar” — pull hands apart horizontally to pre-activate lats before/during the pull.",
+    slug: "dumbbell-rdl",
+    name: "Dumbbell RDL",
+    muscleGroup: "hamstrings",
+    notes: "Never to failure: stop 1–2 reps short on every set. Push hips back, keep your back flat.",
   },
-  { slug: "overhead-barbell-press", name: "Overhead barbell press", muscleGroup: "shoulders" },
-  {
-    slug: "chest-supported-row",
-    name: "Chest-supported row",
-    muscleGroup: "back",
-    notes: "Chosen over seated cable row to avoid lower-back loading if form breaks down late in a set.",
-  },
-  { slug: "incline-dumbbell-curl", name: "Incline dumbbell curl", muscleGroup: "biceps" },
-  { slug: "tricep-extension", name: "Tricep extension", muscleGroup: "triceps" },
-  { slug: "wrist-curls", name: "Wrist curls", muscleGroup: "forearms", notes: "“Sam Sulek style.”" },
+  { slug: "hamstring-curl", name: "Hamstring curl", muscleGroup: "hamstrings", notes: "Seated if available." },
   { slug: "leg-extension", name: "Leg extension", muscleGroup: "quads" },
+  { slug: "hip-abductor", name: "Abductor", muscleGroup: "hips" },
+  { slug: "hip-adductor", name: "Adductor", muscleGroup: "hips" },
+  {
+    slug: "calf-raise",
+    name: "Calf raise (leg press)",
+    muscleGroup: "calves",
+    notes: "Knees nearly straight, full stretch.",
+  },
+  { slug: "cable-crunch", name: "Cable crunch", muscleGroup: "abs" },
+  {
+    slug: "side-bend",
+    name: "Plate side bend",
+    muscleGroup: "obliques",
+    notes: "Sets are per side. Plate in one hand only.",
+  },
   { slug: "incline-dumbbell-press", name: "Incline dumbbell press", muscleGroup: "chest" },
-  { slug: "t-bar-row", name: "T-bar row", muscleGroup: "back" },
-  { slug: "lateral-raise", name: "Lateral raise", muscleGroup: "shoulders" },
-  { slug: "rear-delt-fly", name: "Rear delt fly", muscleGroup: "shoulders" },
+  {
+    slug: "one-arm-row",
+    name: "One-arm chest-supported row (to hip)",
+    muscleGroup: "back",
+    notes: "Reach fully forward, then drive the elbow to your hip. Sets are per side.",
+  },
+  { slug: "chest-fly", name: "Chest fly", muscleGroup: "chest" },
+  { slug: "flared-elbow-row", name: "Chest-supported row (elbows flared)", muscleGroup: "back" },
+  { slug: "lateral-raise", name: "Leaning dumbbell lateral raise", muscleGroup: "shoulders" },
+  {
+    slug: "overhead-tricep-extension",
+    name: "Overhead tricep extension",
+    muscleGroup: "triceps",
+    notes: "Alternate sets with your curls.",
+  },
+  { slug: "bicep-curl", name: "Bicep curl", muscleGroup: "biceps", notes: "Seated or standing." },
   { slug: "hammer-curl", name: "Hammer curl", muscleGroup: "biceps" },
+  {
+    slug: "rear-delt-fly",
+    name: "Rear delt fly",
+    muscleGroup: "shoulders",
+    notes: "First to drop if you're running past 8:30.",
+  },
+  { slug: "wrist-curls", name: "Wrist curl", muscleGroup: "forearms", notes: "Alternate with reverse wrist curl." },
+  { slug: "reverse-wrist-curls", name: "Reverse wrist curl", muscleGroup: "forearms" },
 ];
 
-const coreRotation = [
-  "Hanging leg raise",
-  "Cable crunch",
-  "Plank",
-  "Weighted sit-up",
+const lowerDay = [
+  sets("leg-press", 3, "6-10", true),
+  sets("dumbbell-rdl", 3, "6-10", true),
+  sets("hamstring-curl", 3, "6-10"),
+  sets("leg-extension", 3, "6-10"),
+  sets("hip-abductor", 2, "8-12"),
+  sets("hip-adductor", 2, "8-12"),
+  sets("calf-raise", 4, "8-12"),
+  sets("cable-crunch", 3, "8-12"),
+  sets("side-bend", 2, "8-12"),
+];
+
+/** Both upper days are identical apart from the curl variation. */
+const upperDay = (curlSlug: string) => [
+  sets("incline-dumbbell-press", 3, "6-10", true),
+  sets("one-arm-row", 3, "6-10", true),
+  sets("chest-fly", 3, "8-12"),
+  sets("flared-elbow-row", 3, "6-10", true),
+  sets("lateral-raise", 4, "8-12"),
+  sets("overhead-tricep-extension", 3, "6-10"),
+  sets(curlSlug, 3, "6-10"),
+  sets("rear-delt-fly", 2, "8-12"),
+  sets("wrist-curls", 2, "8-12"),
+  sets("reverse-wrist-curls", 2, "8-12"),
 ];
 
 export const DAY_TEMPLATES: DayConfig[] = [
-  {
-    dayOfWeek: 1,
-    dayName: "Lower A",
-    type: "LIFT",
-    skillName: "L-sit",
-    coreOptions: coreRotation,
-    exercises: [
-      { exerciseSlug: "leg-press", scheme: hfb },
-      { exerciseSlug: "hamstring-curl", scheme: straight(3, "10-15") },
-      { exerciseSlug: "abductor-adductor", scheme: straight(3, "12-15") },
-      { exerciseSlug: "calf-raise", scheme: straight(3, "12-15") },
-    ],
-  },
-  {
-    dayOfWeek: 2,
-    dayName: "Upper A",
-    type: "LIFT",
-    skillName: "Handstand",
-    coreOptions: coreRotation,
-    exercises: [
-      { exerciseSlug: "incline-bench-press", scheme: hfb },
-      { exerciseSlug: "chest-fly", scheme: straight(3, "12-15") },
-      { exerciseSlug: "pull-ups", scheme: straight(3, "to near-failure") },
-      { exerciseSlug: "overhead-barbell-press", scheme: straight(3, "6-10") },
-      { exerciseSlug: "chest-supported-row", scheme: straight(3, "8-12") },
-      { exerciseSlug: "incline-dumbbell-curl", scheme: straight(3, "10-15") },
-      { exerciseSlug: "tricep-extension", scheme: straight(3, "10-15") },
-      { exerciseSlug: "wrist-curls", scheme: straight(2, "15-20") },
-    ],
-  },
-  {
-    dayOfWeek: 3,
-    dayName: "Rest",
-    type: "REST",
-    exercises: [],
-  },
-  {
-    dayOfWeek: 4,
-    dayName: "Lower B",
-    type: "LIFT",
-    skillName: "Frog stand",
-    coreOptions: coreRotation,
-    exercises: [
-      { exerciseSlug: "leg-extension", scheme: hfb },
-      { exerciseSlug: "hamstring-curl", scheme: straight(3, "10-15") },
-      { exerciseSlug: "abductor-adductor", scheme: straight(3, "12-15") },
-      { exerciseSlug: "calf-raise", scheme: straight(3, "12-15") },
-    ],
-  },
-  {
-    dayOfWeek: 5,
-    dayName: "Upper B",
-    type: "LIFT",
-    skillName: "Elbow lever",
-    coreOptions: coreRotation,
-    exercises: [
-      { exerciseSlug: "incline-dumbbell-press", scheme: hfb },
-      { exerciseSlug: "chest-fly", scheme: straight(3, "12-15") },
-      { exerciseSlug: "t-bar-row", scheme: straight(3, "8-12") },
-      { exerciseSlug: "pull-ups", scheme: straight(3, "to near-failure") },
-      { exerciseSlug: "lateral-raise", scheme: straight(3, "12-15") },
-      { exerciseSlug: "rear-delt-fly", scheme: straight(3, "12-15") },
-      { exerciseSlug: "hammer-curl", scheme: straight(3, "10-15") },
-      { exerciseSlug: "tricep-extension", scheme: straight(3, "10-15") },
-      { exerciseSlug: "wrist-curls", scheme: straight(2, "15-20") },
-    ],
-  },
-  {
-    dayOfWeek: 6,
-    dayName: "Cardio",
-    type: "CARDIO",
-    exercises: [],
-  },
-  {
-    dayOfWeek: 0,
-    dayName: "Rest",
-    type: "REST",
-    exercises: [],
-  },
+  { dayOfWeek: 1, dayName: "Lower", type: "LIFT", exercises: lowerDay },
+  { dayOfWeek: 2, dayName: "Upper A", type: "LIFT", exercises: upperDay("bicep-curl") },
+  { dayOfWeek: 3, dayName: "Rest", type: "REST", exercises: [] },
+  { dayOfWeek: 4, dayName: "Lower", type: "LIFT", exercises: lowerDay },
+  { dayOfWeek: 5, dayName: "Upper B", type: "LIFT", exercises: upperDay("hammer-curl") },
+  { dayOfWeek: 6, dayName: "Cardio", type: "CARDIO", exercises: [] },
+  { dayOfWeek: 0, dayName: "Rest", type: "REST", exercises: [] },
 ];
 
 export function findDayTemplate(dayOfWeek: number): DayConfig | undefined {

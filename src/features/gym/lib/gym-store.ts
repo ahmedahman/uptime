@@ -14,19 +14,6 @@ export interface StoredWorkoutLog {
   sets: StoredSet[];
 }
 
-export interface StoredSkillLog {
-  date: string;
-  skillName: string;
-  attempts: number | null;
-  holdSeconds: number | null;
-}
-
-export interface StoredCoreLog {
-  date: string;
-  exerciseName: string;
-  reps: number | null;
-}
-
 export interface StoredCardioLog {
   date: string;
   activityType: string;
@@ -34,8 +21,6 @@ export interface StoredCardioLog {
 }
 
 const WORKOUT_LOGS_KEY = "workout-logs";
-const SKILL_LOGS_KEY = "skill-logs";
-const CORE_LOGS_KEY = "core-logs";
 const CARDIO_LOGS_KEY = "cardio-logs";
 const WARMUP_DATES_KEY = "warmup-completed-dates";
 
@@ -69,24 +54,6 @@ export function saveWorkoutLog(
   const nextLog: StoredWorkoutLog = { date, dayOfWeek, exerciseId, sets: nextSets };
   writeCollection(WORKOUT_LOGS_KEY, [...otherLogs, nextLog]);
   return nextLog;
-}
-
-export function getSkillLogs(): StoredSkillLog[] {
-  return readCollection<StoredSkillLog>(SKILL_LOGS_KEY);
-}
-
-export function saveSkillLog(log: StoredSkillLog): void {
-  const logs = getSkillLogs().filter((l) => !(l.date === log.date && l.skillName === log.skillName));
-  writeCollection(SKILL_LOGS_KEY, [...logs, log]);
-}
-
-export function getCoreLogs(): StoredCoreLog[] {
-  return readCollection<StoredCoreLog>(CORE_LOGS_KEY);
-}
-
-export function saveCoreLogs(date: string, entries: StoredCoreLog[]): void {
-  const logs = getCoreLogs().filter((l) => l.date !== date);
-  writeCollection(CORE_LOGS_KEY, [...logs, ...entries]);
 }
 
 export function getCardioLogs(): StoredCardioLog[] {

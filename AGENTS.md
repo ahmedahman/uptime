@@ -35,9 +35,10 @@ Don't reintroduce a backend without confirming the sync requirement is real firs
    accent without a reason tied to what it signals.
 
 3. **The weekly workout split in `src/features/gym/lib/day-templates.ts` reflects
-   real, deliberated constraints (no deadlifts, no flat bench, chest-supported row
-   over seated cable row, hypertrophy rep ranges).** Don't alter this content when
-   touching UI — flag it instead if something looks wrong.
+   real, deliberated constraints (no deadlifts from the floor — dumbbell RDL is in,
+   never taken to failure; no flat bench; chest-supported rows over seated cable
+   row; 6-10 / 8-12 rep ranges).** Don't alter this content when touching UI — flag
+   it instead if something looks wrong.
 
 4. **Only three moments get real animation effort**: day-view load, hitting a PR,
    and finishing a full session (`components/motion/`). Everything else (saving a
