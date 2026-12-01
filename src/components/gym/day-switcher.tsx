@@ -1,16 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { format, parseISO } from "date-fns";
 import { shiftIso, todayIso } from "@/lib/utils/date";
 import { cn } from "@/lib/utils/cn";
 
 interface DaySwitcherProps {
   date: string;
+  onSelect: (date: string) => void;
 }
 
-export function DaySwitcher({ date }: DaySwitcherProps) {
-  const router = useRouter();
+export function DaySwitcher({ date, onSelect }: DaySwitcherProps) {
   const today = todayIso();
   const days = Array.from({ length: 7 }, (_, i) => shiftIso(date, i - 3));
 
@@ -22,7 +21,7 @@ export function DaySwitcher({ date }: DaySwitcherProps) {
         return (
           <button
             key={d}
-            onClick={() => router.push(`/gym?date=${d}`)}
+            onClick={() => onSelect(d)}
             className={cn(
               "flex min-w-11 flex-col items-center rounded-xl border border-transparent px-2 py-1.5 text-xs transition-colors",
               isSelected && "border-accent-primary bg-accent-primary/15 text-accent-primary",
